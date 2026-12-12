@@ -58,6 +58,9 @@
   #gateMsg { color: #b3402f; min-height: 20px; font-size: 14px; margin-top: 12px; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
   .shake { animation: shake .4s; }
+  /* Hide number input spinners */
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 </style>
 </head>
 <body>
@@ -170,6 +173,11 @@
 </div>
 
 <script>
+  // Stop the scroll wheel from changing number inputs
+  document.addEventListener("wheel", function (e) {
+    var el = document.activeElement;
+    if (el && el.tagName === "INPUT" && el.type === "number" && (e.target === el || el.contains(e.target))) el.blur();
+  }, { passive: true });
 (function () {
   "use strict";
 
