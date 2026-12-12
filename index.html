@@ -81,6 +81,8 @@
     <input id="cKw" type="number" inputmode="decimal" step="any" value="7">
     <label for="cPpw">Sold price per watt ($/W)</label>
     <input id="cPpw" type="number" inputmode="decimal" step="any" value="3.50">
+    <label for="cBattery">Battery</label>
+    <select id="cBattery"></select>
     <div class="total"><span>Total</span><span id="cTotal">$0</span></div>
     <div class="row"><div><div class="t">M1 at NTP</div><div class="d" id="cM1d"></div></div><div class="v" id="cM1"></div></div>
     <div class="row"><div><div class="t">M2 at install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
@@ -96,6 +98,8 @@
     <input id="dKw" type="number" inputmode="decimal" step="any">
     <label for="dPpw">Sold price per watt ($/W)</label>
     <input id="dPpw" type="number" inputmode="decimal" step="any">
+    <label for="dBattery">Battery</label>
+    <select id="dBattery"></select>
     <label for="dScale">Pay scale</label>
     <select id="dScale"></select>
     <label for="dSetter">Setter</label>
@@ -243,6 +247,7 @@
   var extraSetters = [], extraClosers = [];
   var editingId = null;
   var dSetter = "", dCloser = "";
+  var BATTERIES = ["Tesla Powerwall 3", "Enphase battery"];
 
   function loadDeals() {
     try {
@@ -334,6 +339,7 @@
     editingId = null;
     ["dLabel", "dDate", "dKw", "dPpw", "newSetter", "newCloser"].forEach(function (id) { $(id).value = ""; });
     dSetter = ""; dCloser = "";
+    $("dBattery").value = "";
     $("newSetterBox").classList.add("hidden"); $("newCloserBox").classList.add("hidden");
     $("saveDeal").textContent = "Add deal";
     $("cancelEdit").classList.add("hidden");
@@ -348,7 +354,7 @@
     var base = {
       label: $("dLabel").value.trim() || "Deal", date: $("dDate").value.trim(),
       kw: num($("dKw").value), ppw: num($("dPpw").value), scale: $("dScale").value,
-      setter: dSetter, closer: dCloser
+      setter: dSetter, closer: dCloser, battery: $("dBattery").value
     };
     if (editingId) {
       deals = deals.map(function (d) { if (d.id !== editingId) return d; var c = {}; for (var k in d) c[k] = d[k]; for (var j in base) c[j] = base[j]; return c; });
@@ -369,6 +375,7 @@
     $("dLabel").value = d.label || ""; $("dDate").value = d.date || ""; $("dKw").value = String(d.kw); $("dPpw").value = String(d.ppw);
     $("dScale").value = d.scale;
     dSetter = d.setter || ""; dCloser = d.closer || "";
+    $("dBattery").value = d.battery || "";
     $("saveDeal").textContent = "Save changes";
     $("cancelEdit").classList.remove("hidden");
     renderPickers(); updateSaveDisabled();
@@ -408,7 +415,7 @@
       var m1 = m1Of(pay, d.scale);
       sumT += pay; sum1 += m1; sum2 += pay - m1;
       var meta = (d.date ? esc(d.date) + " · " : "") + d.kw + " kW @ " + money2(d.ppw) + " · " + SCALES[d.scale].label
-        + (d.setter ? " · Setter: " + esc(d.setter) : "") + (d.closer ? " · Closer: " + esc(d.closer) : "");
+        + (d.setter ? " · Setter: " + esc(d.setter) : "") + (d.closer ? " · Closer: " + esc(d.closer) : "") + (d.battery ? " · " + esc(d.battery) : "");
       html += '<div class="deal"><div class="name">' + esc(d.label || "Deal") + '</div><div class="meta">' + meta + '</div>'
         + '<div class="nums"><span>Total <b>' + money(pay) + '</b></span><span>M1 <b>' + money(m1) + '</b></span><span>M2 <b>' + money(pay - m1) + '</b></span></div>'
         + '<div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div></div>';
@@ -453,6 +460,9 @@
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
     buildSeg($("tfSeg"), [{ value: "week", label: "Per week" }, { value: "month", label: "Per month" }], function () { return tf; }, function (v) { tf = v; });
     buildSeg($("daysSeg"), [{ value: "4", label: "4 days/week" }, { value: "5", label: "5 days/week" }, { value: "6", label: "6 days/week" }, { value: "7", label: "7 days/week" }], function () { return days; }, function (v) { days = v; });
+    var batteryHtml = '<option value="">Select battery</option>' + BATTERIES.map(function (b) { return '<option value="' + b + '">' + b + "</option>"; }).join("");
+    $("cBattery").innerHTML = batteryHtml;
+    $("dBattery").innerHTML = batteryHtml;
     $("dScale").innerHTML = SCALE_ORDER.map(function (k) { return '<option value="' + k + '">' + SCALES[k].label + "</option>"; }).join("");
 
     deals = loadDeals();
