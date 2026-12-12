@@ -445,7 +445,7 @@
   function init() {
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
     buildSeg($("tfSeg"), [{ value: "week", label: "Per week" }, { value: "month", label: "Per month" }], function () { return tf; }, function (v) { tf = v; });
-    buildSeg($("daysSeg"), [{ value: "5", label: "5 knock days/week" }, { value: "6", label: "6 knock days/week" }, { value: "7", label: "7 knock days/week" }], function () { return days; }, function (v) { days = v; });
+    buildSeg($("daysSeg"), [{ value: "4", label: "4 days/week" }, { value: "5", label: "5 days/week" }, { value: "6", label: "6 days/week" }, { value: "7", label: "7 days/week" }], function () { return days; }, function (v) { days = v; });
     $("dScale").innerHTML = SCALE_ORDER.map(function (k) { return '<option value="' + k + '">' + SCALES[k].label + "</option>"; }).join("");
 
     deals = loadDeals();
