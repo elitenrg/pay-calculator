@@ -13,35 +13,44 @@
   h1 { color: var(--navy); font-size: 28px; margin: 6px 0 16px; }
   h2 { color: var(--navy); font-size: 19px; margin: 0 0 12px; }
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(34,73,105,.08); }
-  label { display:block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
-  input, select { width:100%; font-size: 17px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background:#fff; color: var(--text); }
+  label { display:block; font-size: 14px; line-height: 1.3; color: var(--muted); margin: 12px 0 6px; }
+  input, select { display:block; width:100%; height: 48px; font-size: 17px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background:#fff; color: var(--text); margin: 0; }
+  select { -webkit-appearance: none; appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23224969' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px; }
   input:focus, select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
-  .seg { display:flex; flex-wrap:wrap; gap:8px; }
-  .seg button { flex: 1 1 auto; min-width: 70px; padding: 12px 10px; font-size: 16px; border-radius: 999px; border: 1px solid var(--line); background:#fff; color: var(--navy); cursor:pointer; }
+  .seg { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
+  #tfSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #daysSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 480px) { #daysSeg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 359px) { #styleSeg button { font-size: 14px; padding: 0 2px; } }
+  .seg button { width: 100%; min-width: 0; height: 48px; padding: 0 6px; font-size: 16px; line-height: 1.2; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line); background:#fff; color: var(--navy); cursor:pointer; }
   .seg button[aria-pressed="true"] { background: var(--navy); color:#fff; border-color: var(--navy); }
-  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--line); }
   .row:first-child { border-top: none; }
   .row .t { font-size: 16px; }
   .row .d { font-size: 13px; color: var(--muted); }
-  .row .v { font-size: 17px; font-weight: 500; white-space: nowrap; }
-  .total { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--green); }
+  .row .v { font-size: 17px; font-weight: 500; white-space: nowrap; text-align: right; }
+  .total { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--green); }
   .total span:first-child { font-size: 20px; font-weight: 700; color: var(--navy); }
   .total span:last-child { font-size: 28px; font-weight: 700; color: var(--navy); }
-  .btn { display:inline-block; padding: 12px 18px; font-size: 16px; border-radius: 12px; border: none; cursor:pointer; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height: 48px; padding: 0 18px; font-size: 16px; line-height: 1.2; border-radius: 12px; border: none; cursor:pointer; }
   .btn.primary { background: var(--navy); color:#fff; width:100%; margin-top: 14px; }
   .btn.primary:disabled { opacity: .45; }
-  .btn.quiet { background: transparent; color: var(--blue); padding: 8px 10px; }
-  .btn.danger { background: transparent; color: #b3402f; padding: 8px 10px; }
+  .btn.quiet { background: transparent; color: var(--blue); height: 40px; min-width: 76px; padding: 0 12px; }
+  .btn.danger { background: transparent; color: #b3402f; height: 40px; min-width: 76px; padding: 0 12px; }
+  #cancelEdit { display: flex; width: 100%; margin-top: 8px; }
   .inline { display:flex; gap:8px; align-items:stretch; }
   .inline input { flex: 1; }
-  .inline .btn { background: var(--blue); color:#fff; white-space: nowrap; }
+  .inline .btn { background: var(--blue); color:#fff; white-space: nowrap; min-width: 120px; }
   .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  #dealList { margin-top: 14px; }
   .deal { border-top: 1px solid var(--line); padding: 12px 0; }
+  .deal .nums { align-items: baseline; }
+  .deal .nums span { min-width: 96px; }
   .deal .name { font-weight: 600; color: var(--navy); }
   .deal .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
   .deal .nums { display:flex; gap: 14px; margin-top: 6px; font-size: 15px; flex-wrap: wrap; }
   .deal .nums b { font-weight: 600; }
-  .deal .acts { margin-top: 2px; }
+  .deal .acts { display: flex; gap: 4px; margin: 6px 0 0 -12px; }
   .deal-toggle { cursor: pointer; }
   .deal-details { margin-top: 8px; font-size: 14px; }
   .deal-details .dl { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
@@ -68,8 +77,8 @@
 <div id="gate">
   <div class="gate-card" id="gateCard">
     <h2>Pay Calculator</h2>
-    <p class="sub">Enter code</p>
-    <input id="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Enter code">
+    <p class="sub">Enter Code</p>
+    <input id="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Enter Code">
     <button class="btn primary" id="codeBtn" type="button">Continue</button>
     <div id="gateMsg" role="alert"></div>
   </div>
@@ -79,96 +88,96 @@
   <h1>Pay Calculator</h1>
 
   <section class="card">
-    <h2>Your pay style</h2>
+    <h2>Your Pay Style</h2>
     <div class="seg" id="styleSeg"></div>
   </section>
 
   <section class="card">
-    <h2>Deal calculator</h2>
-    <label for="cKw">System size (kW)</label>
+    <h2>Deal Calculator</h2>
+    <label for="cKw">System Size (kW)</label>
     <input id="cKw" type="number" inputmode="decimal" step="any" value="7">
-    <label for="cPpw">Sold price per watt ($/W)</label>
+    <label for="cPpw">Sold Price Per Watt ($/W)</label>
     <input id="cPpw" type="number" inputmode="decimal" step="any" value="3.50">
     <label for="cBattery">Battery</label>
     <select id="cBattery"></select>
-    <label for="cBattPrice" id="cBattPriceLabel" class="hidden">Battery price ($)</label>
+    <label for="cBattPrice" id="cBattPriceLabel" class="hidden">Battery Price ($)</label>
     <input id="cBattPrice" class="hidden" type="number" inputmode="decimal" step="any">
     <div class="total"><span>Total</span><span id="cTotal">$0</span></div>
     <div class="row"><div><div class="t">M1 at NTP</div><div class="d" id="cM1d"></div></div><div class="v" id="cM1"></div></div>
-    <div class="row"><div><div class="t">M2 at install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
+    <div class="row"><div><div class="t">M2 at Install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
   </section>
 
   <section class="card">
     <h2>Pay Tracker</h2>
-    <label for="dLabel">Customer or label</label>
+    <label for="dLabel">Customer or Label</label>
     <input id="dLabel" type="text" placeholder="e.g. Smith">
     <label for="dDate">Date</label>
     <input id="dDate" type="text" placeholder="e.g. 12/11/2026">
-    <label for="dKw">System size (kW)</label>
+    <label for="dKw">System Size (kW)</label>
     <input id="dKw" type="number" inputmode="decimal" step="any">
-    <label for="dPpw">Sold price per watt ($/W)</label>
+    <label for="dPpw">Sold Price Per Watt ($/W)</label>
     <input id="dPpw" type="number" inputmode="decimal" step="any">
     <label for="dBattery">Battery</label>
     <select id="dBattery"></select>
-    <label for="dBattPrice" id="dBattPriceLabel" class="hidden">Battery price ($)</label>
+    <label for="dBattPrice" id="dBattPriceLabel" class="hidden">Battery Price ($)</label>
     <input id="dBattPrice" class="hidden" type="number" inputmode="decimal" step="any">
-    <label for="dScale">Pay scale</label>
+    <label for="dScale">Pay Scale</label>
     <select id="dScale"></select>
     <label for="dSetter">Setter</label>
     <select id="dSetter"></select>
     <div id="newSetterBox" class="hidden">
-      <label for="newSetter">New setter name</label>
-      <div class="inline"><input id="newSetter" type="text" placeholder="Type a name"><button class="btn" id="saveSetter" type="button">Save name</button></div>
+      <label for="newSetter">New Setter Name</label>
+      <div class="inline"><input id="newSetter" type="text" placeholder="Type a name"><button class="btn" id="saveSetter" type="button">Save Name</button></div>
     </div>
     <label for="dCloser">Closer</label>
     <select id="dCloser"></select>
     <div id="newCloserBox" class="hidden">
-      <label for="newCloser">New closer name</label>
-      <div class="inline"><input id="newCloser" type="text" placeholder="Type a name"><button class="btn" id="saveCloser" type="button">Save name</button></div>
+      <label for="newCloser">New Closer Name</label>
+      <div class="inline"><input id="newCloser" type="text" placeholder="Type a name"><button class="btn" id="saveCloser" type="button">Save Name</button></div>
     </div>
-    <button class="btn primary" id="saveDeal" type="button">Add deal</button>
-    <button class="btn quiet hidden" id="cancelEdit" type="button">Cancel edit</button>
+    <button class="btn primary" id="saveDeal" type="button">Add Deal</button>
+    <button class="btn quiet hidden" id="cancelEdit" type="button">Cancel Edit</button>
 
     <div id="dealList"></div>
     <div id="dealSums" class="hidden">
-      <div class="row"><div><div class="t"><b>Total</b></div><div class="d">All logged deals</div></div><div class="v" id="sTotal"></div></div>
-      <div class="row"><div><div class="t">M1 at NTP</div><div class="d">All logged deals</div></div><div class="v" id="sM1"></div></div>
-      <div class="row"><div><div class="t">M2 at install</div><div class="d">All logged deals</div></div><div class="v" id="sM2"></div></div>
+      <div class="row"><div><div class="t"><b>Total</b></div><div class="d">All Logged Deals</div></div><div class="v" id="sTotal"></div></div>
+      <div class="row"><div><div class="t">M1 at NTP</div><div class="d">All Logged Deals</div></div><div class="v" id="sM1"></div></div>
+      <div class="row"><div><div class="t">M2 at Install</div><div class="d">All Logged Deals</div></div><div class="v" id="sM2"></div></div>
     </div>
     <p class="note" id="storageNote"></p>
   </section>
 
   <section class="card">
-    <h2>Goal planner</h2>
-    <label for="goal">Income goal ($)</label>
+    <h2>Goal Planner</h2>
+    <label for="goal">Income Goal ($)</label>
     <input id="goal" type="number" inputmode="decimal" step="any" value="10000">
     <div class="seg" id="tfSeg" style="margin-top:10px"></div>
-    <label for="gKw">Average system size (kW)</label>
+    <label for="gKw">Average System Size (kW)</label>
     <input id="gKw" type="number" inputmode="decimal" step="any" value="7">
-    <label for="gPpw">Average sold price per watt ($/W)</label>
+    <label for="gPpw">Average Sold Price Per Watt ($/W)</label>
     <input id="gPpw" type="number" inputmode="decimal" step="any" value="3.50">
-    <label for="ratio">Appointments per close</label>
+    <label for="ratio">Appointments Per Close</label>
     <input id="ratio" type="number" inputmode="decimal" step="any" value="3">
-    <label for="doorsPer">Doors per appointment</label>
+    <label for="doorsPer">Doors Per Appointment</label>
     <input id="doorsPer" type="number" inputmode="decimal" step="any" value="25">
-    <label for="convsPer">Conversations per appointment</label>
+    <label for="convsPer">Conversations Per Appointment</label>
     <input id="convsPer" type="number" inputmode="decimal" step="any" value="5">
     <div class="seg" id="daysSeg" style="margin-top:10px"></div>
     <p class="note">The averages above are editable example assumptions, not company figures.</p>
-    <div class="row" style="margin-top:10px"><div><div class="t">Rep pay per average deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
-    <div class="row"><div><div class="t">Of that, M1 at NTP</div><div class="d" id="gM1d"></div></div><div class="v" id="gM1"></div></div>
-    <div class="row"><div><div class="t">Of that, M2 at install</div></div><div class="v" id="gM2"></div></div>
-    <div class="row"><div class="t">Deals needed</div><div class="v" id="gDeals"></div></div>
-    <div class="row"><div class="t">Appointments needed</div><div class="v" id="gAppts"></div></div>
-    <div class="row"><div class="t">Doors to knock</div><div class="v" id="gDoors"></div></div>
-    <div class="row"><div class="t">Conversations needed</div><div class="v" id="gConvs"></div></div>
-    <div class="row"><div class="t">Deals per knock day</div><div class="v" id="gDealsDay"></div></div>
-    <div class="row"><div class="t">Appointments per knock day</div><div class="v" id="gApptsDay"></div></div>
-    <div class="row"><div class="t">Doors per knock day</div><div class="v" id="gDoorsDay"></div></div>
-    <div class="row"><div class="t">Conversations per day</div><div class="v" id="gConvsDay"></div></div>
-    <div class="row" style="margin-top:10px"><div><div class="t">Progress toward goal</div><div class="d">Summed Total from the tracker, all logged deals</div></div><div class="v" id="gProg"></div></div>
-    <div class="row"><div class="t">Percent of goal</div><div class="v" id="gPct"></div></div>
-    <div class="row"><div class="t">Still to go</div><div class="v" id="gLeft"></div></div>
+    <div class="row" style="margin-top:10px"><div><div class="t">Rep Pay Per Average Deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
+    <div class="row"><div><div class="t">Of That, M1 at NTP</div><div class="d" id="gM1d"></div></div><div class="v" id="gM1"></div></div>
+    <div class="row"><div><div class="t">Of That, M2 at Install</div></div><div class="v" id="gM2"></div></div>
+    <div class="row"><div class="t">Deals Needed</div><div class="v" id="gDeals"></div></div>
+    <div class="row"><div class="t">Appointments Needed</div><div class="v" id="gAppts"></div></div>
+    <div class="row"><div class="t">Doors to Knock</div><div class="v" id="gDoors"></div></div>
+    <div class="row"><div class="t">Conversations Needed</div><div class="v" id="gConvs"></div></div>
+    <div class="row"><div class="t">Deals Per Knock Day</div><div class="v" id="gDealsDay"></div></div>
+    <div class="row"><div class="t">Appointments Per Knock Day</div><div class="v" id="gApptsDay"></div></div>
+    <div class="row"><div class="t">Doors Per Knock Day</div><div class="v" id="gDoorsDay"></div></div>
+    <div class="row"><div class="t">Conversations Per Day</div><div class="v" id="gConvsDay"></div></div>
+    <div class="row" style="margin-top:10px"><div><div class="t">Progress Toward Goal</div><div class="d">Summed Total From the Tracker, All Logged Deals</div></div><div class="v" id="gProg"></div></div>
+    <div class="row"><div class="t">Percent of Goal</div><div class="v" id="gPct"></div></div>
+    <div class="row"><div class="t">Still to Go</div><div class="v" id="gLeft"></div></div>
   </section>
 </div>
 
@@ -247,7 +256,7 @@
   }
   function wrong() {
     var card = $("gateCard");
-    $("gateMsg").textContent = "Wrong code. Try again.";
+    $("gateMsg").textContent = "Wrong Code. Try Again.";
     card.classList.remove("shake");
     void card.offsetWidth;
     card.classList.add("shake");
@@ -257,7 +266,7 @@
   function tryCode() {
     var v = $("code").value.trim();
     if (!/^\d{4}$/.test(v)) { wrong(); return; }
-    if (!window.crypto || !crypto.subtle) { $("gateMsg").textContent = "This browser can't check the code. Open the page over https."; return; }
+    if (!window.crypto || !crypto.subtle) { $("gateMsg").textContent = "This Browser Can't Check the Code. Open the Page Over https."; return; }
     sha256Hex(v).then(function (h) {
       if (h === CODE_HASH) { lsSet(UNLOCK_KEY, CODE_HASH); $("gateMsg").textContent = ""; unlock(); }
       else wrong();
@@ -331,14 +340,14 @@
   function fillPicker(sel, names, current, chooseLabel) {
     var h = '<option value="">' + chooseLabel + "</option>";
     names.forEach(function (n) { h += '<option value="' + esc(n) + '">' + esc(n) + "</option>"; });
-    h += '<option value="' + ADD_NAME + '">Add name…</option>';
+    h += '<option value="' + ADD_NAME + '">Add Name…</option>';
     sel.innerHTML = h;
     sel.value = current;
     if (sel.value !== current) sel.value = "";
   }
   function renderPickers() {
-    fillPicker($("dSetter"), setterNames(), dSetter, "Choose a setter");
-    fillPicker($("dCloser"), closerNames(), dCloser, "Choose a closer");
+    fillPicker($("dSetter"), setterNames(), dSetter, "Choose a Setter");
+    fillPicker($("dCloser"), closerNames(), dCloser, "Choose a Closer");
   }
   $("dSetter").addEventListener("change", function () {
     if (this.value === ADD_NAME) { $("newSetterBox").classList.remove("hidden"); this.value = dSetter; $("newSetter").focus(); }
@@ -378,7 +387,7 @@
     $("dBattPrice").value = "";
     updateBattPriceVisibility();
     $("newSetterBox").classList.add("hidden"); $("newCloserBox").classList.add("hidden");
-    $("saveDeal").textContent = "Add deal";
+    $("saveDeal").textContent = "Add Deal";
     $("cancelEdit").classList.add("hidden");
     renderPickers();
   }
@@ -415,7 +424,7 @@
     $("dBattery").value = d.battery ? batteryLabel(d.battery) : "";
     $("dBattPrice").value = d.batteryPrice ? String(d.batteryPrice) : "";
     updateBattPriceVisibility();
-    $("saveDeal").textContent = "Save changes";
+    $("saveDeal").textContent = "Save Changes";
     $("cancelEdit").classList.remove("hidden");
     renderPickers(); updateSaveDisabled();
     $("dLabel").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -474,8 +483,8 @@
           + dl("Date", d.date ? esc(d.date) : "—")
           + dl("Setter", d.setter ? esc(d.setter) : "—")
           + dl("Closer", d.closer ? esc(d.closer) : "—")
-          + dl("System size", d.kw + " kW")
-          + dl("Sold price per watt", money2(d.ppw) + "/W")
+          + dl("System Size", d.kw + " kW")
+          + dl("Sold Price Per Watt", money2(d.ppw) + "/W")
           + dl("Battery", esc(battText))
           + '</div>' : "")
         + '<div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div>'
@@ -496,9 +505,9 @@
     var convs = appts * num($("convsPer").value);
     var knockDays = num(days) * (tf === "month" ? 52 / 12 : 1);
     var ok = perDeal > 0;
-    $("gScale").textContent = cfg.label + " scale";
+    $("gScale").textContent = cfg.label + " Scale";
     $("gPer").textContent = money(perDeal);
-    $("gM1d").textContent = "Up to " + money(cfg.m1Cap) + " per deal";
+    $("gM1d").textContent = "Up to " + money(cfg.m1Cap) + " Per Deal";
     $("gM1").textContent = money(perM1);
     $("gM2").textContent = money(perDeal - perM1);
     $("gDeals").textContent = ok ? String(dealsNeeded) : "—";
@@ -521,9 +530,9 @@
 
   function init() {
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
-    buildSeg($("tfSeg"), [{ value: "week", label: "Per week" }, { value: "month", label: "Per month" }], function () { return tf; }, function (v) { tf = v; });
-    buildSeg($("daysSeg"), [{ value: "4", label: "4 days/week" }, { value: "5", label: "5 days/week" }, { value: "6", label: "6 days/week" }, { value: "7", label: "7 days/week" }], function () { return days; }, function (v) { days = v; });
-    var batteryHtml = '<option value="">Select battery</option>' + BATTERIES.map(function (b) { return '<option value="' + b + '">' + b + "</option>"; }).join("");
+    buildSeg($("tfSeg"), [{ value: "week", label: "Per Week" }, { value: "month", label: "Per Month" }], function () { return tf; }, function (v) { tf = v; });
+    buildSeg($("daysSeg"), [{ value: "4", label: "4 Days/Week" }, { value: "5", label: "5 Days/Week" }, { value: "6", label: "6 Days/Week" }, { value: "7", label: "7 Days/Week" }], function () { return days; }, function (v) { days = v; });
+    var batteryHtml = '<option value="">Select Battery</option>' + BATTERIES.map(function (b) { return '<option value="' + b + '">' + b + "</option>"; }).join("");
     $("cBattery").innerHTML = batteryHtml;
     $("dBattery").innerHTML = batteryHtml;
     $("dScale").innerHTML = SCALE_ORDER.map(function (k) { return '<option value="' + k + '">' + SCALES[k].label + "</option>"; }).join("");
