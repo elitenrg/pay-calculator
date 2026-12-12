@@ -42,10 +42,7 @@
   .deal .nums { display:flex; gap: 14px; margin-top: 6px; font-size: 15px; flex-wrap: wrap; }
   .deal .nums b { font-weight: 600; }
   .deal .acts { margin-top: 2px; }
-  .deal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; background: none; border: none; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
-  .deal-head .tot { font-weight: 700; color: var(--navy); white-space: nowrap; }
-  .deal-head .chev { display: inline-block; color: var(--blue); font-size: 13px; margin-left: 8px; transition: transform .15s; }
-  .deal.open .deal-head .chev { transform: rotate(180deg); }
+  .deal-toggle { cursor: pointer; }
   .deal-details { margin-top: 8px; font-size: 14px; }
   .deal-details .dl { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
   .deal-details .dl span:first-child { color: var(--muted); }
@@ -422,13 +419,14 @@
     render();
   }
   $("dealList").addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (!b) return;
-    if (b.dataset.toggle) {
-      if (expandedDeals[b.dataset.toggle]) delete expandedDeals[b.dataset.toggle]; else expandedDeals[b.dataset.toggle] = true;
+    var t = e.target.closest("[data-toggle]");
+    if (t && !e.target.closest("button")) {
+      if (expandedDeals[t.dataset.toggle]) delete expandedDeals[t.dataset.toggle]; else expandedDeals[t.dataset.toggle] = true;
       render();
       return;
     }
+    var b = e.target.closest("button");
+    if (!b) return;
     if (b.dataset.edit) startEdit(b.dataset.edit);
     if (b.dataset.del) removeDeal(b.dataset.del);
   });
@@ -460,7 +458,10 @@
       var battText = hasBatt ? batteryLabel(d.battery) + (d.batteryPrice > 0 ? " · " + money(d.batteryPrice) : "") : "None";
       var dl = function (k, v) { return '<div class="dl"><span>' + k + '</span><span>' + v + '</span></div>'; };
       html += '<div class="deal' + (open ? " open" : "") + '">'
-        + '<button class="deal-head" type="button" data-toggle="' + esc(d.id) + '" aria-expanded="' + open + '"><span class="name">' + esc(d.label || "Deal") + '</span><span><span class="tot">Total ' + money(pay) + '</span><span class="chev">▼</span></span></button>'
+        + '<div class="deal-toggle" data-toggle="' + esc(d.id) + '" role="button" tabindex="0" aria-expanded="' + open + '">'
+        + '<div class="name">' + esc(d.label || "Deal") + '</div>'
+        + '<div class="nums"><span>Total <b>' + money(pay) + '</b></span><span>M1 <b>' + money(m1) + '</b></span><span>M2 <b>' + money(pay - m1) + '</b></span></div>'
+        + '</div>'
         + (open ? '<div class="deal-details">'
           + dl("Date", d.date ? esc(d.date) : "—")
           + dl("Setter", d.setter ? esc(d.setter) : "—")
@@ -468,9 +469,8 @@
           + dl("System size", d.kw + " kW")
           + dl("Sold price per watt", money2(d.ppw) + "/W")
           + dl("Battery", esc(battText))
-          + dl("M1 at NTP", money(m1))
-          + dl("M2 at install", money(pay - m1))
-          + '</div><div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div>' : "")
+          + '</div>' : "")
+        + '<div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div>'
         + '</div>';
     });
     $("dealList").innerHTML = html;
