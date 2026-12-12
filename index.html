@@ -181,7 +181,7 @@
   function round2(v) { return Math.round(v * 100) / 100; }
   function money(v) { return round2(v).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }); }
   function money2(v) { return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': """, "'": "&#39;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&amp;quot;", "'": "&#39;" }[c]; }); }
 
   function repPayOf(kw, ppw, scale) {
     var s = SCALES[scale];
