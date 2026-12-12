@@ -18,9 +18,7 @@
   select { -webkit-appearance: none; appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23224969' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px; }
   input:focus, select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
   .seg { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
-  #tfSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #daysSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 480px) { #daysSeg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  #gtSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 359px) { #styleSeg button { font-size: 14px; padding: 0 2px; } }
   .seg button { width: 100%; min-width: 0; height: 48px; padding: 0 6px; font-size: 16px; line-height: 1.2; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line); background:#fff; color: var(--navy); cursor:pointer; }
   .seg button[aria-pressed="true"] { background: var(--navy); color:#fff; border-color: var(--navy); }
@@ -56,6 +54,10 @@
   .deal-details .dl { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
   .deal-details .dl span:first-child { color: var(--muted); }
   .deal-details .dl span:last-child { text-align: right; font-weight: 500; }
+  .gt-chart { display:flex; justify-content:center; margin: 18px 0 6px; }
+  .gt-chart svg { width: 200px; height: 200px; display:block; }
+  .gt-status { text-align:center; font-size: 20px; font-weight: 700; color: var(--navy); min-height: 28px; margin: 4px 0 2px; }
+  .gt-status.done { color: var(--green); }
   .hidden { display: none !important; }
   /* Gate */
   #gate { position: fixed; inset: 0; background: var(--bg); display:flex; align-items:center; justify-content:center; padding: 20px; z-index: 10; }
@@ -148,36 +150,20 @@
   </section>
 
   <section class="card">
-    <h2>Goal Planner</h2>
-    <label for="goal">Income Goal ($)</label>
-    <input id="goal" type="number" inputmode="decimal" step="any" value="10000">
-    <div class="seg" id="tfSeg" style="margin-top:10px"></div>
-    <label for="gKw">Average System Size (kW)</label>
-    <input id="gKw" type="number" inputmode="decimal" step="any" value="7">
-    <label for="gPpw">Average Sold Price Per Watt ($/W)</label>
-    <input id="gPpw" type="number" inputmode="decimal" step="any" value="3.50">
-    <label for="ratio">Appointments Per Close</label>
-    <input id="ratio" type="number" inputmode="decimal" step="any" value="3">
-    <label for="doorsPer">Doors Per Appointment</label>
-    <input id="doorsPer" type="number" inputmode="decimal" step="any" value="25">
-    <label for="convsPer">Conversations Per Appointment</label>
-    <input id="convsPer" type="number" inputmode="decimal" step="any" value="5">
-    <div class="seg" id="daysSeg" style="margin-top:10px"></div>
-    <p class="note">The averages above are editable example assumptions, not company figures.</p>
-    <div class="row" style="margin-top:10px"><div><div class="t">Rep Pay Per Average Deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
-    <div class="row"><div><div class="t">Of That, M1 at NTP</div><div class="d" id="gM1d"></div></div><div class="v" id="gM1"></div></div>
-    <div class="row"><div><div class="t">Of That, M2 at Install</div></div><div class="v" id="gM2"></div></div>
-    <div class="row"><div class="t">Deals Needed</div><div class="v" id="gDeals"></div></div>
-    <div class="row"><div class="t">Appointments Needed</div><div class="v" id="gAppts"></div></div>
-    <div class="row"><div class="t">Doors to Knock</div><div class="v" id="gDoors"></div></div>
-    <div class="row"><div class="t">Conversations Needed</div><div class="v" id="gConvs"></div></div>
-    <div class="row"><div class="t">Deals Per Knock Day</div><div class="v" id="gDealsDay"></div></div>
-    <div class="row"><div class="t">Appointments Per Knock Day</div><div class="v" id="gApptsDay"></div></div>
-    <div class="row"><div class="t">Doors Per Knock Day</div><div class="v" id="gDoorsDay"></div></div>
-    <div class="row"><div class="t">Conversations Per Day</div><div class="v" id="gConvsDay"></div></div>
-    <div class="row" style="margin-top:10px"><div><div class="t">Progress Toward Goal</div><div class="d">Summed Total From the Tracker, All Logged Deals</div></div><div class="v" id="gProg"></div></div>
-    <div class="row"><div class="t">Percent of Goal</div><div class="v" id="gPct"></div></div>
-    <div class="row"><div class="t">Still to Go</div><div class="v" id="gLeft"></div></div>
+    <h2>Goal Tracker</h2>
+    <div class="seg" id="gtSeg"></div>
+    <label for="gtGoal">Goal Amount ($)</label>
+    <input id="gtGoal" type="number" inputmode="decimal" step="any">
+    <div class="gt-chart">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Goal Progress" id="gtSvg">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#e3e7ed" stroke-width="16"></circle>
+        <circle id="gtArc" cx="60" cy="60" r="48" fill="none" stroke="#7bac24" stroke-width="16" stroke-dasharray="0 301.593" transform="rotate(-90 60 60)"></circle>
+        <text id="gtPct" x="60" y="68" text-anchor="middle" font-size="24" font-weight="700" fill="#224969">0%</text>
+      </svg>
+    </div>
+    <div class="gt-status" id="gtStatus"></div>
+    <div class="row"><div><div class="t">Progress</div><div class="d" id="gtPeriodNote"></div></div><div class="v" id="gtProg"></div></div>
+    <div class="row"><div class="t">Still to Go</div><div class="v" id="gtLeft"></div></div>
   </section>
 </div>
 
@@ -282,8 +268,7 @@
 
   // ---------- state ----------
   var scale = "setter";
-  var tf = "month";
-  var days = "5";
+  var goalPeriod = "month";
   var deals = [];
   var extraSetters = [], extraClosers = [];
   var editingId = null;
@@ -449,9 +434,49 @@
   });
 
   // ---------- render ----------
+  // ---------- goal tracker ----------
+  var GOAL_KEY = "elite-nrg-pay-goal-v1";
+  var GT_CIRC = 2 * Math.PI * 48;
+  function loadGoal() {
+    try {
+      var o = JSON.parse(lsGet(GOAL_KEY) || "{}") || {};
+      return { goal: typeof o.goal === "number" && o.goal > 0 ? o.goal : 0, period: o.period === "year" ? "year" : "month" };
+    } catch (e) { return { goal: 0, period: "month" }; }
+  }
+  function saveGoal() { lsSet(GOAL_KEY, JSON.stringify({ goal: num($("gtGoal").value), period: goalPeriod })); }
+  // Deal dates are free text (e.g. 12/11/2026). Blank or unreadable dates fall back to when the deal was added.
+  function dealMonthYear(d) {
+    var t = (d.date || "").trim(), m, y, mo;
+    if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/.exec(t))) { mo = +m[1] - 1; y = +m[3]; if (y < 100) y += 2000; return { y: y, m: mo }; }
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return { y: +m[1], m: +m[2] - 1 };
+    if ((m = /^(\d{1,2})[\/.\-](\d{1,2})$/.exec(t))) return { y: new Date().getFullYear(), m: +m[1] - 1 };
+    if (t) { var p = Date.parse(t); if (isFinite(p)) { var dt = new Date(p); return { y: dt.getFullYear(), m: dt.getMonth() }; } }
+    var ts = parseInt(String(d.id).slice(0, 13), 10);
+    if (ts > 946684800000) { var da = new Date(ts); return { y: da.getFullYear(), m: da.getMonth() }; }
+    return null;
+  }
+  function inGoalPeriod(d, now) {
+    var my = dealMonthYear(d);
+    if (!my) return false;
+    return my.y === now.getFullYear() && (goalPeriod === "year" || my.m === now.getMonth());
+  }
+  function renderGoal(sum) {
+    var goal = num($("gtGoal").value);
+    var pct = goal > 0 ? (sum / goal) * 100 : 0;
+    var done = goal > 0 && sum >= goal;
+    var shown = done ? 100 : Math.floor(Math.min(99.99, pct));
+    $("gtArc").setAttribute("stroke-dasharray", (done ? GT_CIRC : GT_CIRC * Math.min(1, pct / 100)) + " " + GT_CIRC);
+    $("gtPct").textContent = shown + "%";
+    $("gtStatus").textContent = goal <= 0 ? "Enter a Goal Amount" : (done ? "Goal Achieved!" : "");
+    $("gtStatus").classList.toggle("done", done);
+    $("gtPeriodNote").textContent = goalPeriod === "year" ? "Deals Dated This Year" : "Deals Dated This Month";
+    $("gtProg").textContent = money(sum) + " of " + money(goal);
+    $("gtLeft").textContent = money(Math.max(0, goal - sum));
+  }
+
   function render() {
     var cfg = SCALES[scale];
-    syncSeg($("styleSeg")); syncSeg($("tfSeg")); syncSeg($("daysSeg"));
+    syncSeg($("styleSeg")); syncSeg($("gtSeg"));
 
     // Deal calculator
     var cSolar = repPayOf(num($("cKw").value), num($("cPpw").value), scale);
@@ -463,13 +488,15 @@
     $("cM2").textContent = money(cRep - cM1);
 
     // Tracker list
-    var sumT = 0, sum1 = 0, sum2 = 0;
+    var sumT = 0, sum1 = 0, sum2 = 0, goalSum = 0;
+    var now = new Date();
     var html = "";
     deals.forEach(function (d) {
       var solar = repPayOf(d.kw, d.ppw, d.scale);
       var pay = solar + batteryPayOf(d.battery, d.batteryPrice, d.scale);
       var m1 = m1Of(solar, d.scale);
       sumT += pay; sum1 += m1; sum2 += pay - m1;
+      if (inGoalPeriod(d, now)) goalSum += pay;
       var open = !!expandedDeals[d.id];
       var hasBatt = hasBattery(d.battery);
       var battText = hasBatt ? batteryLabel(d.battery) + (d.batteryPrice > 0 ? " · " + money(d.batteryPrice) : "") : "None";
@@ -495,43 +522,18 @@
     $("sTotal").textContent = money(sumT); $("sM1").textContent = money(sum1); $("sM2").textContent = money(sum2);
     $("storageNote").textContent = storageOk ? "Deals are saved on this device only, in this browser." : "This browser isn't allowing local saving, so deals will be lost when the page closes.";
 
-    // Goal planner
-    var perDeal = repPayOf(num($("gKw").value), num($("gPpw").value), scale);
-    var perM1 = m1Of(perDeal, scale);
-    var goal = num($("goal").value);
-    var dealsNeeded = perDeal > 0 ? Math.ceil(goal / perDeal) : 0;
-    var appts = dealsNeeded * num($("ratio").value);
-    var doors = appts * num($("doorsPer").value);
-    var convs = appts * num($("convsPer").value);
-    var knockDays = num(days) * (tf === "month" ? 52 / 12 : 1);
-    var ok = perDeal > 0;
-    $("gScale").textContent = cfg.label + " Scale";
-    $("gPer").textContent = money(perDeal);
-    $("gM1d").textContent = "Up to " + money(cfg.m1Cap) + " Per Deal";
-    $("gM1").textContent = money(perM1);
-    $("gM2").textContent = money(perDeal - perM1);
-    $("gDeals").textContent = ok ? String(dealsNeeded) : "—";
-    $("gAppts").textContent = ok ? String(Math.ceil(appts)) : "—";
-    $("gDoors").textContent = ok ? String(Math.ceil(doors)) : "—";
-    $("gConvs").textContent = ok ? String(Math.ceil(convs)) : "—";
-    $("gDealsDay").textContent = ok ? (dealsNeeded / knockDays).toFixed(1) : "—";
-    $("gApptsDay").textContent = ok ? (appts / knockDays).toFixed(1) : "—";
-    $("gDoorsDay").textContent = ok ? String(Math.ceil(doors / knockDays)) : "—";
-    $("gConvsDay").textContent = ok ? String(Math.ceil(convs / knockDays)) : "—";
-    var pct = goal > 0 ? Math.min(100, (sumT / goal) * 100) : 0;
-    $("gProg").textContent = money(sumT) + " of " + money(goal);
-    $("gPct").textContent = pct.toFixed(0) + "%";
-    $("gLeft").textContent = money(Math.max(0, goal - sumT));
+    renderGoal(goalSum);
   }
 
   $("cBattery").addEventListener("change", function () { updateBattPriceVisibility(); render(); });
   $("dBattery").addEventListener("change", updateBattPriceVisibility);
-  ["cKw", "cPpw", "cBattPrice", "goal", "gKw", "gPpw", "ratio", "doorsPer", "convsPer"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["cKw", "cPpw", "cBattPrice"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("gtGoal").addEventListener("input", function () { saveGoal(); render(); });
 
   function init() {
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
-    buildSeg($("tfSeg"), [{ value: "week", label: "Per Week" }, { value: "month", label: "Per Month" }], function () { return tf; }, function (v) { tf = v; });
-    buildSeg($("daysSeg"), [{ value: "4", label: "4 Days/Week" }, { value: "5", label: "5 Days/Week" }, { value: "6", label: "6 Days/Week" }, { value: "7", label: "7 Days/Week" }], function () { return days; }, function (v) { days = v; });
+    buildSeg($("gtSeg"), [{ value: "month", label: "Per Month" }, { value: "year", label: "Per Year" }], function () { return goalPeriod; }, function (v) { goalPeriod = v; saveGoal(); });
+    var g = loadGoal(); goalPeriod = g.period; $("gtGoal").value = g.goal > 0 ? String(g.goal) : "";
     var batteryHtml = '<option value="">Select Battery</option>' + BATTERIES.map(function (b) { return '<option value="' + b + '">' + b + "</option>"; }).join("");
     $("cBattery").innerHTML = batteryHtml;
     $("dBattery").innerHTML = batteryHtml;
