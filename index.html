@@ -6,51 +6,54 @@
 <meta name="robots" content="noindex">
 <title>Pay Calculator</title>
 <style>
-  :root { --navy:#224969; --blue:#2f86b6; --green:#7bac24; --bg:#ECEEF2; --card:#fff; --text:#1c2b38; --muted:#5b6b7a; --line:#d9dee6; }
+  :root { --text:#1a1a1a; --muted:#6b6b6b; --line:#e4e4e4; --line2:#d0d0d0; --soft:#f4f4f4; --accent:#1a1a1a; }
   * { box-sizing: border-box; }
-  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust:100%; }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 14px 48px; }
-  h1 { color: var(--navy); font-size: 28px; margin: 6px 0 16px; }
-  h2 { color: var(--navy); font-size: 19px; margin: 0 0 12px; }
-  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(34,73,105,.08); }
-  label { display:block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
-  input, select { width:100%; font-size: 17px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background:#fff; color: var(--text); }
-  input:focus, select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
-  .seg { display:flex; flex-wrap:wrap; gap:8px; }
-  .seg button { flex: 1 1 auto; min-width: 70px; padding: 12px 10px; font-size: 16px; border-radius: 999px; border: 1px solid var(--line); background:#fff; color: var(--navy); cursor:pointer; }
-  .seg button[aria-pressed="true"] { background: var(--navy); color:#fff; border-color: var(--navy); }
-  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .row:first-child { border-top: none; }
-  .row .t { font-size: 16px; }
-  .row .d { font-size: 13px; color: var(--muted); }
-  .row .v { font-size: 17px; font-weight: 500; white-space: nowrap; }
-  .total { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--green); }
-  .total span:first-child { font-size: 20px; font-weight: 700; color: var(--navy); }
-  .total span:last-child { font-size: 28px; font-weight: 700; color: var(--navy); }
-  .btn { display:inline-block; padding: 12px 18px; font-size: 16px; border-radius: 12px; border: none; cursor:pointer; }
-  .btn.primary { background: var(--navy); color:#fff; width:100%; margin-top: 14px; }
-  .btn.primary:disabled { opacity: .45; }
-  .btn.quiet { background: transparent; color: var(--blue); padding: 8px 10px; }
-  .btn.danger { background: transparent; color: #b3402f; padding: 8px 10px; }
-  .inline { display:flex; gap:8px; align-items:stretch; }
-  .inline input { flex: 1; }
-  .inline .btn { background: var(--blue); color:#fff; white-space: nowrap; }
-  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-  .deal { border-top: 1px solid var(--line); padding: 12px 0; }
-  .deal .name { font-weight: 600; color: var(--navy); }
-  .deal .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .deal .nums { display:flex; gap: 14px; margin-top: 6px; font-size: 15px; flex-wrap: wrap; }
-  .deal .nums b { font-weight: 600; }
-  .deal .acts { margin-top: 2px; }
+  html, body { margin:0; padding:0; background:#fff; color:var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust:100%; overflow-x:hidden; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .summary { font-size: 14px; line-height: 1.4; color: var(--muted); margin: 0 0 18px; }
+  section { margin: 0 0 22px; }
+  h2 { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 0 0 10px; }
+  .field { margin: 0 0 8px; }
+  label { display:block; font-size: 12.5px; line-height: 1.3; color: var(--muted); margin: 0 0 3px; }
+  input, select { width:100%; font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; background:#fff; color: var(--text); min-height: 36px; }
+  input:focus, select:focus { outline: 2px solid #9bb7cc; outline-offset: 0; }
+  .seg { display:inline-flex; flex-wrap:wrap; gap:2px; padding: 3px; background: var(--soft); border-radius: 9px; max-width: 100%; margin: 0 0 8px; }
+  .seg button { padding: 6px 12px; font: inherit; font-size: 14px; border-radius: 7px; border: none; background: transparent; color: var(--muted); cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:#fff; color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.06); font-weight: 500; }
+  .rows { margin-top: 6px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .rows .row:first-child { border-top: none; }
+  .row .t { font-size: 14.5px; }
+  .row .d { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .row .v { font-size: 14.5px; white-space: nowrap; text-align: right; }
+  .total { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top: 10px; padding: 6px 0 4px; }
+  .total span:first-child { font-size: 18px; line-height: 1.3; font-weight: 600; }
+  .total span:last-child { font-size: 22px; line-height: 1.25; font-weight: 600; }
+  .btn { display:inline-block; font: inherit; padding: 7px 12px; font-size: 14px; border-radius: 8px; border: 1px solid transparent; cursor:pointer; }
+  .btn.primary { background: var(--accent); color:#fff; margin-top: 8px; }
+  .btn.primary:disabled { opacity: .4; }
+  .btn.quiet { background: transparent; color: var(--text); padding: 4px 6px; font-size: 13px; }
+  .inline { display:flex; gap:6px; align-items:stretch; }
+  .inline input { flex: 1; min-width: 0; }
+  .inline .btn { background: var(--soft); color: var(--text); border-color: var(--line2); white-space: nowrap; }
+  .note { font-size: 13px; line-height: 1.4; color: var(--muted); margin: 8px 0 0; }
+  .tablewrap { margin-top: 12px; max-width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 6px 4px; border-bottom: 1px solid var(--line2); }
+  td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th.n, td.n { text-align: right; white-space: nowrap; }
+  td.dealcell { overflow-wrap: anywhere; }
+  td.acts { white-space: nowrap; }
   .hidden { display: none !important; }
   /* Gate */
-  #gate { position: fixed; inset: 0; background: var(--bg); display:flex; align-items:center; justify-content:center; padding: 20px; z-index: 10; }
-  .gate-card { background:#fff; border-radius: 20px; padding: 28px 22px; width: 100%; max-width: 340px; text-align:center; box-shadow: 0 4px 16px rgba(34,73,105,.12); }
+  #gate { position: fixed; inset: 0; background: #fff; display:flex; align-items:center; justify-content:center; padding: 20px; z-index: 10; }
+  .gate-card { width: 100%; max-width: 320px; text-align:center; }
   .gate-card h2 { font-size: 24px; margin-bottom: 4px; }
-  .gate-card p.sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
-  #code { text-align:center; font-size: 32px; letter-spacing: 14px; padding: 12px 8px 12px 22px; border: 2px solid var(--navy); }
-  .gate-card .btn.primary { margin-top: 14px; }
-  #gateMsg { color: #b3402f; min-height: 20px; font-size: 14px; margin-top: 12px; }
+  .gate-card p.sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+  #code { text-align:center; font-size: 28px; letter-spacing: 12px; padding: 8px 6px 8px 18px; min-height: 52px; }
+  .gate-card .btn.primary { margin-top: 12px; width: 100%; padding: 10px; font-size: 15px; }
+  #gateMsg { color: #b3402f; min-height: 18px; font-size: 13px; margin-top: 10px; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
   .shake { animation: shake .4s; }
 </style>
@@ -69,86 +72,93 @@
 
 <div class="wrap hidden" id="app">
   <h1>Pay Calculator</h1>
+  <p class="summary">Work out a rep's pay on a solar deal, track deals from set to install, and plan the activity needed to hit an income goal.</p>
 
-  <section class="card">
+  <section>
     <h2>Your pay style</h2>
     <div class="seg" id="styleSeg"></div>
   </section>
 
-  <section class="card">
+  <section id="dealCalc">
     <h2>Deal calculator</h2>
-    <label for="cKw">System size (kW)</label>
-    <input id="cKw" type="number" inputmode="decimal" step="any" value="7">
-    <label for="cPpw">Sold price per watt ($/W)</label>
-    <input id="cPpw" type="number" inputmode="decimal" step="any" value="3.50">
+    <div class="field"><label for="cKw">System size (kW)</label>
+    <input id="cKw" type="number" inputmode="decimal" step="any" value="7"></div>
+    <div class="field"><label for="cPpw">Sold price per watt ($/W)</label>
+    <input id="cPpw" type="number" inputmode="decimal" step="any" value="3.50"></div>
     <div class="total"><span>Total</span><span id="cTotal">$0</span></div>
-    <div class="row"><div><div class="t">M1 at NTP</div><div class="d" id="cM1d"></div></div><div class="v" id="cM1"></div></div>
-    <div class="row"><div><div class="t">M2 at install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
+    <div class="rows">
+      <div class="row"><div><div class="t">M1 at NTP</div><div class="d" id="cM1d"></div></div><div class="v" id="cM1"></div></div>
+      <div class="row"><div><div class="t">M2 at install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
+    </div>
   </section>
 
-  <section class="card">
+  <section>
     <h2>Pay tracker</h2>
-    <label for="dLabel">Customer or label</label>
-    <input id="dLabel" type="text" placeholder="e.g. Smith">
-    <label for="dDate">Date</label>
-    <input id="dDate" type="text" placeholder="e.g. 12/11/2026">
-    <label for="dKw">System size (kW)</label>
-    <input id="dKw" type="number" inputmode="decimal" step="any">
-    <label for="dPpw">Sold price per watt ($/W)</label>
-    <input id="dPpw" type="number" inputmode="decimal" step="any">
-    <label for="dScale">Pay scale</label>
-    <select id="dScale"></select>
-    <label for="dSetter">Setter</label>
-    <select id="dSetter"></select>
-    <div id="newSetterBox" class="hidden">
+    <div class="field"><label for="dLabel">Customer or label</label>
+    <input id="dLabel" type="text" placeholder="e.g. Smith"></div>
+    <div class="field"><label for="dDate">Date</label>
+    <input id="dDate" type="text" placeholder="e.g. 12/11/2026"></div>
+    <div class="field"><label for="dKw">System size (kW)</label>
+    <input id="dKw" type="number" inputmode="decimal" step="any"></div>
+    <div class="field"><label for="dPpw">Sold price per watt ($/W)</label>
+    <input id="dPpw" type="number" inputmode="decimal" step="any"></div>
+    <div class="field"><label for="dScale">Pay scale</label>
+    <select id="dScale"></select></div>
+    <div class="field"><label for="dSetter">Setter</label>
+    <select id="dSetter"></select></div>
+    <div id="newSetterBox" class="field hidden">
       <label for="newSetter">New setter name</label>
       <div class="inline"><input id="newSetter" type="text" placeholder="Type a name"><button class="btn" id="saveSetter" type="button">Save name</button></div>
     </div>
-    <label for="dCloser">Closer</label>
-    <select id="dCloser"></select>
-    <div id="newCloserBox" class="hidden">
+    <div class="field"><label for="dCloser">Closer</label>
+    <select id="dCloser"></select></div>
+    <div id="newCloserBox" class="field hidden">
       <label for="newCloser">New closer name</label>
       <div class="inline"><input id="newCloser" type="text" placeholder="Type a name"><button class="btn" id="saveCloser" type="button">Save name</button></div>
     </div>
-    <button class="btn primary" id="saveDeal" type="button">Add deal</button>
-    <button class="btn quiet hidden" id="cancelEdit" type="button">Cancel edit</button>
+    <div><button class="btn primary" id="saveDeal" type="button">Add deal</button>
+    <button class="btn quiet hidden" id="cancelEdit" type="button">Cancel edit</button></div>
 
     <div id="dealList"></div>
-    <div id="dealSums" class="hidden">
-      <div class="row"><div><div class="t"><b>Total</b></div><div class="d">All logged deals</div></div><div class="v" id="sTotal"></div></div>
+    <div id="dealSums" class="rows hidden">
+      <div class="row"><div><div class="t">Total</div><div class="d">All logged deals</div></div><div class="v" id="sTotal"></div></div>
       <div class="row"><div><div class="t">M1 at NTP</div><div class="d">All logged deals</div></div><div class="v" id="sM1"></div></div>
       <div class="row"><div><div class="t">M2 at install</div><div class="d">All logged deals</div></div><div class="v" id="sM2"></div></div>
     </div>
     <p class="note" id="storageNote"></p>
   </section>
 
-  <section class="card">
+  <section>
     <h2>Goal planner</h2>
-    <label for="goal">Income goal ($)</label>
-    <input id="goal" type="number" inputmode="decimal" step="any" value="10000">
-    <div class="seg" id="tfSeg" style="margin-top:10px"></div>
-    <label for="gKw">Average system size (kW)</label>
-    <input id="gKw" type="number" inputmode="decimal" step="any" value="7">
-    <label for="gPpw">Average sold price per watt ($/W)</label>
-    <input id="gPpw" type="number" inputmode="decimal" step="any" value="3.50">
-    <label for="ratio">Appointments per close</label>
-    <input id="ratio" type="number" inputmode="decimal" step="any" value="3">
-    <label for="doorsPer">Doors per appointment</label>
-    <input id="doorsPer" type="number" inputmode="decimal" step="any" value="25">
-    <div class="seg" id="daysSeg" style="margin-top:10px"></div>
+    <div class="field"><label for="goal">Income goal ($)</label>
+    <input id="goal" type="number" inputmode="decimal" step="any" value="10000"></div>
+    <div class="seg" id="tfSeg"></div>
+    <div class="field"><label for="gKw">Average system size (kW)</label>
+    <input id="gKw" type="number" inputmode="decimal" step="any" value="7"></div>
+    <div class="field"><label for="gPpw">Average sold price per watt ($/W)</label>
+    <input id="gPpw" type="number" inputmode="decimal" step="any" value="3.50"></div>
+    <div class="field"><label for="ratio">Appointments per close</label>
+    <input id="ratio" type="number" inputmode="decimal" step="any" value="3"></div>
+    <div class="field"><label for="doorsPer">Doors per appointment</label>
+    <input id="doorsPer" type="number" inputmode="decimal" step="any" value="25"></div>
+    <div class="seg" id="daysSeg"></div>
     <p class="note">The averages above are editable example assumptions, not company figures.</p>
-    <div class="row" style="margin-top:10px"><div><div class="t">Rep pay per average deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
-    <div class="row"><div><div class="t">Of that, M1 at NTP</div><div class="d" id="gM1d"></div></div><div class="v" id="gM1"></div></div>
-    <div class="row"><div><div class="t">Of that, M2 at install</div></div><div class="v" id="gM2"></div></div>
-    <div class="row"><div class="t">Deals needed</div><div class="v" id="gDeals"></div></div>
-    <div class="row"><div class="t">Appointments needed</div><div class="v" id="gAppts"></div></div>
-    <div class="row"><div class="t">Doors to knock</div><div class="v" id="gDoors"></div></div>
-    <div class="row"><div class="t">Deals per knock day</div><div class="v" id="gDealsDay"></div></div>
-    <div class="row"><div class="t">Appointments per knock day</div><div class="v" id="gApptsDay"></div></div>
-    <div class="row"><div class="t">Doors per knock day</div><div class="v" id="gDoorsDay"></div></div>
-    <div class="row" style="margin-top:10px"><div><div class="t">Progress toward goal</div><div class="d">Summed Total from the tracker, all logged deals</div></div><div class="v" id="gProg"></div></div>
-    <div class="row"><div class="t">Percent of goal</div><div class="v" id="gPct"></div></div>
-    <div class="row"><div class="t">Still to go</div><div class="v" id="gLeft"></div></div>
+    <div class="rows">
+      <div class="row"><div><div class="t">Rep pay per average deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
+      <div class="row"><div><div class="t">Of that, M1 at NTP</div><div class="d" id="gM1d"></div></div><div class="v" id="gM1"></div></div>
+      <div class="row"><div><div class="t">Of that, M2 at install</div></div><div class="v" id="gM2"></div></div>
+      <div class="row"><div class="t">Deals needed</div><div class="v" id="gDeals"></div></div>
+      <div class="row"><div class="t">Appointments needed</div><div class="v" id="gAppts"></div></div>
+      <div class="row"><div class="t">Doors to knock</div><div class="v" id="gDoors"></div></div>
+      <div class="row"><div class="t">Deals per knock day</div><div class="v" id="gDealsDay"></div></div>
+      <div class="row"><div class="t">Appointments per knock day</div><div class="v" id="gApptsDay"></div></div>
+      <div class="row"><div class="t">Doors per knock day</div><div class="v" id="gDoorsDay"></div></div>
+    </div>
+    <div class="rows" style="margin-top:14px">
+      <div class="row"><div><div class="t">Progress toward goal</div><div class="d">Summed Total from the tracker, all logged deals</div></div><div class="v" id="gProg"></div></div>
+      <div class="row"><div class="t">Percent of goal</div><div class="v" id="gPct"></div></div>
+      <div class="row"><div class="t">Still to go</div><div class="v" id="gLeft"></div></div>
+    </div>
   </section>
 </div>
 
@@ -181,7 +191,7 @@
   function round2(v) { return Math.round(v * 100) / 100; }
   function money(v) { return round2(v).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }); }
   function money2(v) { return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]; }); }
 
   function repPayOf(kw, ppw, scale) {
     var s = SCALES[scale];
@@ -398,17 +408,18 @@
 
     // Tracker list
     var sumT = 0, sum1 = 0, sum2 = 0;
-    var html = "";
+    var html = deals.length ? '<div class="tablewrap"><table><thead><tr><th>Deal</th><th class="n">Total</th><th class="n">M1</th><th class="n">M2</th><th></th></tr></thead><tbody>' : "";
     deals.forEach(function (d) {
       var pay = repPayOf(d.kw, d.ppw, d.scale);
       var m1 = m1Of(pay, d.scale);
       sumT += pay; sum1 += m1; sum2 += pay - m1;
       var meta = (d.date ? esc(d.date) + " · " : "") + d.kw + " kW @ " + money2(d.ppw) + " · " + SCALES[d.scale].label
         + (d.setter ? " · Setter: " + esc(d.setter) : "") + (d.closer ? " · Closer: " + esc(d.closer) : "");
-      html += '<div class="deal"><div class="name">' + esc(d.label || "Deal") + '</div><div class="meta">' + meta + '</div>'
-        + '<div class="nums"><span>Total <b>' + money(pay) + '</b></span><span>M1 <b>' + money(m1) + '</b></span><span>M2 <b>' + money(pay - m1) + '</b></span></div>'
-        + '<div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div></div>';
+      html += '<tr><td class="dealcell">' + esc(d.label || "Deal") + " · " + meta + '</td>'
+        + '<td class="n">' + money(pay) + '</td><td class="n">' + money(m1) + '</td><td class="n">' + money(pay - m1) + '</td>'
+        + '<td class="n acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn quiet" type="button" data-del="' + esc(d.id) + '">Delete</button></td></tr>';
     });
+    if (deals.length) html += "</tbody></table></div>";
     $("dealList").innerHTML = html;
     $("dealSums").classList.toggle("hidden", deals.length === 0);
     $("sTotal").textContent = money(sumT); $("sM1").textContent = money(sum1); $("sM2").textContent = money(sum2);
