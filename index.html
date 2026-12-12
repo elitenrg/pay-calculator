@@ -441,8 +441,7 @@
       var pay = solar + batteryPayOf(d.battery, d.batteryPrice, d.scale);
       var m1 = m1Of(solar, d.scale);
       sumT += pay; sum1 += m1; sum2 += pay - m1;
-      var meta = (d.date ? esc(d.date) + " · " : "") + SCALES[d.scale].label
-        + (d.setter ? " · Setter: " + esc(d.setter) : "") + (d.closer ? " · Closer: " + esc(d.closer) : "")
+      var meta = [d.date ? esc(d.date) : "", d.setter ? "Setter: " + esc(d.setter) : "", d.closer ? "Closer: " + esc(d.closer) : ""].filter(function (x) { return x; }).join(" · ")
       html += '<div class="deal"><div class="name">' + esc(d.label || "Deal") + '</div><div class="meta">' + meta + '</div>'
         + '<div class="nums"><span>Total <b>' + money(pay) + '</b></span><span>M1 <b>' + money(m1) + '</b></span><span>M2 <b>' + money(pay - m1) + '</b></span></div>'
         + '<div class="acts"><button class="btn quiet" type="button" data-edit="' + esc(d.id) + '">Edit</button><button class="btn danger" type="button" data-del="' + esc(d.id) + '">Delete</button></div></div>';
