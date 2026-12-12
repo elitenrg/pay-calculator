@@ -135,6 +135,8 @@
     <input id="ratio" type="number" inputmode="decimal" step="any" value="3">
     <label for="doorsPer">Doors per appointment</label>
     <input id="doorsPer" type="number" inputmode="decimal" step="any" value="25">
+    <label for="convsPer">Conversations per appointment</label>
+    <input id="convsPer" type="number" inputmode="decimal" step="any" value="5">
     <div class="seg" id="daysSeg" style="margin-top:10px"></div>
     <p class="note">The averages above are editable example assumptions, not company figures.</p>
     <div class="row" style="margin-top:10px"><div><div class="t">Rep pay per average deal</div><div class="d" id="gScale"></div></div><div class="v" id="gPer"></div></div>
@@ -143,9 +145,11 @@
     <div class="row"><div class="t">Deals needed</div><div class="v" id="gDeals"></div></div>
     <div class="row"><div class="t">Appointments needed</div><div class="v" id="gAppts"></div></div>
     <div class="row"><div class="t">Doors to knock</div><div class="v" id="gDoors"></div></div>
+    <div class="row"><div class="t">Conversations needed</div><div class="v" id="gConvs"></div></div>
     <div class="row"><div class="t">Deals per knock day</div><div class="v" id="gDealsDay"></div></div>
     <div class="row"><div class="t">Appointments per knock day</div><div class="v" id="gApptsDay"></div></div>
     <div class="row"><div class="t">Doors per knock day</div><div class="v" id="gDoorsDay"></div></div>
+    <div class="row"><div class="t">Conversations per day</div><div class="v" id="gConvsDay"></div></div>
     <div class="row" style="margin-top:10px"><div><div class="t">Progress toward goal</div><div class="d">Summed Total from the tracker, all logged deals</div></div><div class="v" id="gProg"></div></div>
     <div class="row"><div class="t">Percent of goal</div><div class="v" id="gPct"></div></div>
     <div class="row"><div class="t">Still to go</div><div class="v" id="gLeft"></div></div>
@@ -421,6 +425,7 @@
     var dealsNeeded = perDeal > 0 ? Math.ceil(goal / perDeal) : 0;
     var appts = dealsNeeded * num($("ratio").value);
     var doors = appts * num($("doorsPer").value);
+    var convs = appts * num($("convsPer").value);
     var knockDays = num(days) * (tf === "month" ? 52 / 12 : 1);
     var ok = perDeal > 0;
     $("gScale").textContent = cfg.label + " scale";
@@ -431,16 +436,18 @@
     $("gDeals").textContent = ok ? String(dealsNeeded) : "—";
     $("gAppts").textContent = ok ? String(Math.ceil(appts)) : "—";
     $("gDoors").textContent = ok ? String(Math.ceil(doors)) : "—";
+    $("gConvs").textContent = ok ? String(Math.ceil(convs)) : "—";
     $("gDealsDay").textContent = ok ? (dealsNeeded / knockDays).toFixed(1) : "—";
     $("gApptsDay").textContent = ok ? (appts / knockDays).toFixed(1) : "—";
     $("gDoorsDay").textContent = ok ? String(Math.ceil(doors / knockDays)) : "—";
+    $("gConvsDay").textContent = ok ? String(Math.ceil(convs / knockDays)) : "—";
     var pct = goal > 0 ? Math.min(100, (sumT / goal) * 100) : 0;
     $("gProg").textContent = money(sumT) + " of " + money(goal);
     $("gPct").textContent = pct.toFixed(0) + "%";
     $("gLeft").textContent = money(Math.max(0, goal - sumT));
   }
 
-  ["cKw", "cPpw", "goal", "gKw", "gPpw", "ratio", "doorsPer"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["cKw", "cPpw", "goal", "gKw", "gPpw", "ratio", "doorsPer", "convsPer"].forEach(function (id) { $(id).addEventListener("input", render); });
 
   function init() {
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
