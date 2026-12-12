@@ -83,6 +83,8 @@
     <input id="cPpw" type="number" inputmode="decimal" step="any" value="3.50">
     <label for="cBattery">Battery</label>
     <select id="cBattery"></select>
+    <label for="cBattPrice" id="cBattPriceLabel" class="hidden">Battery price ($)</label>
+    <input id="cBattPrice" class="hidden" type="number" inputmode="decimal" step="any">
     <div class="total"><span>Total</span><span id="cTotal">$0</span></div>
     <div class="row"><div><div class="t">M1 at NTP</div><div class="d" id="cM1d"></div></div><div class="v" id="cM1"></div></div>
     <div class="row"><div><div class="t">M2 at install</div><div class="d">Remainder</div></div><div class="v" id="cM2"></div></div>
@@ -100,6 +102,8 @@
     <input id="dPpw" type="number" inputmode="decimal" step="any">
     <label for="dBattery">Battery</label>
     <select id="dBattery"></select>
+    <label for="dBattPrice" id="dBattPriceLabel" class="hidden">Battery price ($)</label>
+    <input id="dBattPrice" class="hidden" type="number" inputmode="decimal" step="any">
     <label for="dScale">Pay scale</label>
     <select id="dScale"></select>
     <label for="dSetter">Setter</label>
@@ -195,6 +199,21 @@
     var s = SCALES[scale];
     return round2(Math.max(0, (ppw - s.redline) * kw * 1000) * s.share);
   }
+  // Hidden battery baselines, never displayed.
+  var BATTERY_BASE = { "Tesla Powerwall 3": 11000, "Enphase IQ 10C": 14500, "Enphase battery": 14500 };
+  function batteryPayOf(battery, price, scale) {
+    var base = battery ? BATTERY_BASE[battery] : undefined;
+    if (base === undefined || !(price > 0)) return 0;
+    return round2(Math.max(0, price - base) * SCALES[scale].share);
+  }
+  function hasBattery(b) { return !!b && b !== "None"; }
+  function updateBattPriceVisibility() {
+    ["c", "d"].forEach(function (k) {
+      var show = hasBattery($(k + "Battery").value);
+      $(k + "BattPrice").classList.toggle("hidden", !show);
+      $(k + "BattPriceLabel").classList.toggle("hidden", !show);
+    });
+  }
   function m1Of(pay, scale) { return Math.min(SCALES[scale].m1Cap, pay); }
 
   // ---------- storage ----------
@@ -247,7 +266,7 @@
   var extraSetters = [], extraClosers = [];
   var editingId = null;
   var dSetter = "", dCloser = "";
-  var BATTERIES = ["Tesla Powerwall 3", "Enphase IQ 10C"];
+  var BATTERIES = ["None", "Tesla Powerwall 3", "Enphase IQ 10C"];
   // Older saved deals may store the previous Enphase label.
   function batteryLabel(b) { return b === "Enphase battery" ? "Enphase IQ 10C" : b; }
 
@@ -342,6 +361,8 @@
     ["dLabel", "dDate", "dKw", "dPpw", "newSetter", "newCloser"].forEach(function (id) { $(id).value = ""; });
     dSetter = ""; dCloser = "";
     $("dBattery").value = "";
+    $("dBattPrice").value = "";
+    updateBattPriceVisibility();
     $("newSetterBox").classList.add("hidden"); $("newCloserBox").classList.add("hidden");
     $("saveDeal").textContent = "Add deal";
     $("cancelEdit").classList.add("hidden");
@@ -356,7 +377,7 @@
     var base = {
       label: $("dLabel").value.trim() || "Deal", date: $("dDate").value.trim(),
       kw: num($("dKw").value), ppw: num($("dPpw").value), scale: $("dScale").value,
-      setter: dSetter, closer: dCloser, battery: $("dBattery").value
+      setter: dSetter, closer: dCloser, battery: $("dBattery").value, batteryPrice: num($("dBattPrice").value)
     };
     if (editingId) {
       deals = deals.map(function (d) { if (d.id !== editingId) return d; var c = {}; for (var k in d) c[k] = d[k]; for (var j in base) c[j] = base[j]; return c; });
@@ -378,6 +399,8 @@
     $("dScale").value = d.scale;
     dSetter = d.setter || ""; dCloser = d.closer || "";
     $("dBattery").value = d.battery ? batteryLabel(d.battery) : "";
+    $("dBattPrice").value = d.batteryPrice ? String(d.batteryPrice) : "";
+    updateBattPriceVisibility();
     $("saveDeal").textContent = "Save changes";
     $("cancelEdit").classList.remove("hidden");
     renderPickers(); updateSaveDisabled();
@@ -402,8 +425,9 @@
     syncSeg($("styleSeg")); syncSeg($("tfSeg")); syncSeg($("daysSeg"));
 
     // Deal calculator
-    var cRep = repPayOf(num($("cKw").value), num($("cPpw").value), scale);
-    var cM1 = m1Of(cRep, scale);
+    var cSolar = repPayOf(num($("cKw").value), num($("cPpw").value), scale);
+    var cRep = cSolar + batteryPayOf($("cBattery").value, num($("cBattPrice").value), scale);
+    var cM1 = m1Of(cSolar, scale);
     $("cTotal").textContent = money(cRep);
     $("cM1").textContent = money(cM1);
     $("cM1d").textContent = "Up to " + money(cfg.m1Cap);
@@ -413,8 +437,9 @@
     var sumT = 0, sum1 = 0, sum2 = 0;
     var html = "";
     deals.forEach(function (d) {
-      var pay = repPayOf(d.kw, d.ppw, d.scale);
-      var m1 = m1Of(pay, d.scale);
+      var solar = repPayOf(d.kw, d.ppw, d.scale);
+      var pay = solar + batteryPayOf(d.battery, d.batteryPrice, d.scale);
+      var m1 = m1Of(solar, d.scale);
       sumT += pay; sum1 += m1; sum2 += pay - m1;
       var meta = (d.date ? esc(d.date) + " · " : "") + d.kw + " kW @ " + money2(d.ppw) + " · " + SCALES[d.scale].label
         + (d.setter ? " · Setter: " + esc(d.setter) : "") + (d.closer ? " · Closer: " + esc(d.closer) : "") + (d.battery ? " · " + esc(batteryLabel(d.battery)) : "");
@@ -456,7 +481,9 @@
     $("gLeft").textContent = money(Math.max(0, goal - sumT));
   }
 
-  ["cKw", "cPpw", "goal", "gKw", "gPpw", "ratio", "doorsPer", "convsPer"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("cBattery").addEventListener("change", function () { updateBattPriceVisibility(); render(); });
+  $("dBattery").addEventListener("change", updateBattPriceVisibility);
+  ["cKw", "cPpw", "cBattPrice", "goal", "gKw", "gPpw", "ratio", "doorsPer", "convsPer"].forEach(function (id) { $(id).addEventListener("input", render); });
 
   function init() {
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
