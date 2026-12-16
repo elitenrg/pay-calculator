@@ -126,17 +126,9 @@
     <label for="dScale">Pay Scale</label>
     <select id="dScale"></select>
     <label for="dSetter">Setter</label>
-    <select id="dSetter"></select>
-    <div id="newSetterBox" class="hidden">
-      <label for="newSetter">New Setter Name</label>
-      <div class="inline"><input id="newSetter" type="text" placeholder="Type a name"><button class="btn" id="saveSetter" type="button">Save Name</button></div>
-    </div>
+    <input id="dSetter" type="text" autocomplete="off">
     <label for="dCloser">Closer</label>
-    <select id="dCloser"></select>
-    <div id="newCloserBox" class="hidden">
-      <label for="newCloser">New Closer Name</label>
-      <div class="inline"><input id="newCloser" type="text" placeholder="Type a name"><button class="btn" id="saveCloser" type="button">Save Name</button></div>
-    </div>
+    <input id="dCloser" type="text" autocomplete="off">
     <button class="btn primary" id="saveDeal" type="button">Add Deal</button>
     <button class="btn quiet hidden" id="cancelEdit" type="button">Cancel Edit</button>
 
@@ -180,13 +172,6 @@
   var UNLOCK_KEY = "elite-nrg-pay-unlock-v1";
 
   var STORE_KEY = "elite-nrg-pay-tracker-v1";
-  var NAMES_KEY = "elite-nrg-pay-names-v1";
-
-  // Roster: add names here later.
-  var SEED_SETTERS = ["Joshua Soden"];
-  var SEED_CLOSERS = ["Brian Nowlin", "Brian Penney", "Clayton Parks"];
-
-  var ADD_NAME = "__add_name__";
 
   var SCALES = {
     setter:  { label: "Setter",   redline: 2.5, m1Cap: 500,  share: 0.5 },
@@ -270,10 +255,8 @@
   var scale = "setter";
   var goalPeriod = "month";
   var deals = [];
-  var extraSetters = [], extraClosers = [];
   var editingId = null;
   var expandedDeals = {};
-  var dSetter = "", dCloser = "";
   var BATTERIES = ["None", "Tesla Powerwall 3", "Enphase IQ 10C"];
   // Older saved deals may store the previous Enphase label.
   function batteryLabel(b) { return b === "Enphase battery" ? "Enphase IQ 10C" : b; }
@@ -284,27 +267,7 @@
       return Array.isArray(arr) ? arr.filter(function (d) { return d && SCALES[d.scale]; }) : [];
     } catch (e) { return []; }
   }
-  function loadNames() {
-    try {
-      var o = JSON.parse(lsGet(NAMES_KEY) || "{}");
-      return {
-        setters: Array.isArray(o.setters) ? o.setters.filter(function (n) { return typeof n === "string"; }) : [],
-        closers: Array.isArray(o.closers) ? o.closers.filter(function (n) { return typeof n === "string"; }) : []
-      };
-    } catch (e) { return { setters: [], closers: [] }; }
-  }
-  function mergeNames(seed, extra, used) {
-    var out = [];
-    seed.concat(extra, used).forEach(function (n) {
-      var t = (n || "").trim();
-      if (t && !out.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) out.push(t);
-    });
-    return out;
-  }
-  function setterNames() { return mergeNames(SEED_SETTERS, extraSetters, deals.map(function (d) { return d.setter; })); }
-  function closerNames() { return mergeNames(SEED_CLOSERS, extraClosers, deals.map(function (d) { return d.closer; })); }
   function saveDeals() { lsSet(STORE_KEY, JSON.stringify(deals)); }
-  function saveNames() { lsSet(NAMES_KEY, JSON.stringify({ setters: extraSetters, closers: extraClosers })); }
 
   // ---------- segmented controls ----------
   function buildSeg(el, opts, get, set) {
@@ -321,60 +284,15 @@
     Array.prototype.forEach.call(el.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.value === el._get())); });
   }
 
-  // ---------- name pickers ----------
-  function fillPicker(sel, names, current, chooseLabel) {
-    var h = '<option value="">' + chooseLabel + "</option>";
-    names.forEach(function (n) { h += '<option value="' + esc(n) + '">' + esc(n) + "</option>"; });
-    h += '<option value="' + ADD_NAME + '">Add Name…</option>';
-    sel.innerHTML = h;
-    sel.value = current;
-    if (sel.value !== current) sel.value = "";
-  }
-  function renderPickers() {
-    fillPicker($("dSetter"), setterNames(), dSetter, "Choose a Setter");
-    fillPicker($("dCloser"), closerNames(), dCloser, "Choose a Closer");
-  }
-  $("dSetter").addEventListener("change", function () {
-    if (this.value === ADD_NAME) { $("newSetterBox").classList.remove("hidden"); this.value = dSetter; $("newSetter").focus(); }
-    else { dSetter = this.value; $("newSetterBox").classList.add("hidden"); }
-  });
-  $("dCloser").addEventListener("change", function () {
-    if (this.value === ADD_NAME) { $("newCloserBox").classList.remove("hidden"); this.value = dCloser; $("newCloser").focus(); }
-    else { dCloser = this.value; $("newCloserBox").classList.add("hidden"); }
-  });
-  function addSetterName() {
-    var t = $("newSetter").value.trim();
-    if (!t) return;
-    var ex = setterNames().filter(function (n) { return n.toLowerCase() === t.toLowerCase(); })[0];
-    if (!ex) { extraSetters.push(t); saveNames(); }
-    dSetter = ex || t;
-    $("newSetter").value = ""; $("newSetterBox").classList.add("hidden");
-    renderPickers();
-  }
-  function addCloserName() {
-    var t = $("newCloser").value.trim();
-    if (!t) return;
-    var ex = closerNames().filter(function (n) { return n.toLowerCase() === t.toLowerCase(); })[0];
-    if (!ex) { extraClosers.push(t); saveNames(); }
-    dCloser = ex || t;
-    $("newCloser").value = ""; $("newCloserBox").classList.add("hidden");
-    renderPickers();
-  }
-  $("saveSetter").addEventListener("click", addSetterName);
-  $("saveCloser").addEventListener("click", addCloserName);
-
   // ---------- tracker ----------
   function resetForm() {
     editingId = null;
-    ["dLabel", "dDate", "dKw", "dPpw", "newSetter", "newCloser"].forEach(function (id) { $(id).value = ""; });
-    dSetter = ""; dCloser = "";
+    ["dLabel", "dDate", "dKw", "dPpw", "dSetter", "dCloser"].forEach(function (id) { $(id).value = ""; });
     $("dBattery").value = "";
     $("dBattPrice").value = "";
     updateBattPriceVisibility();
-    $("newSetterBox").classList.add("hidden"); $("newCloserBox").classList.add("hidden");
     $("saveDeal").textContent = "Add Deal";
     $("cancelEdit").classList.add("hidden");
-    renderPickers();
   }
   function updateSaveDisabled() { $("saveDeal").disabled = !(num($("dKw").value) > 0 && num($("dPpw").value) > 0); }
   $("dKw").addEventListener("input", updateSaveDisabled);
@@ -385,7 +303,7 @@
     var base = {
       label: $("dLabel").value.trim() || "Deal", date: $("dDate").value.trim(),
       kw: num($("dKw").value), ppw: num($("dPpw").value), scale: $("dScale").value,
-      setter: dSetter, closer: dCloser, battery: $("dBattery").value, batteryPrice: num($("dBattPrice").value)
+      setter: $("dSetter").value.trim(), closer: $("dCloser").value.trim(), battery: $("dBattery").value, batteryPrice: num($("dBattPrice").value)
     };
     if (editingId) {
       deals = deals.map(function (d) { if (d.id !== editingId) return d; var c = {}; for (var k in d) c[k] = d[k]; for (var j in base) c[j] = base[j]; return c; });
@@ -405,13 +323,13 @@
     editingId = id;
     $("dLabel").value = d.label || ""; $("dDate").value = d.date || ""; $("dKw").value = String(d.kw); $("dPpw").value = String(d.ppw);
     $("dScale").value = d.scale;
-    dSetter = d.setter || ""; dCloser = d.closer || "";
+    $("dSetter").value = d.setter || ""; $("dCloser").value = d.closer || "";
     $("dBattery").value = d.battery ? batteryLabel(d.battery) : "";
     $("dBattPrice").value = d.batteryPrice ? String(d.batteryPrice) : "";
     updateBattPriceVisibility();
     $("saveDeal").textContent = "Save Changes";
     $("cancelEdit").classList.remove("hidden");
-    renderPickers(); updateSaveDisabled();
+    updateSaveDisabled();
     $("dLabel").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function removeDeal(id) {
@@ -540,9 +458,7 @@
     $("dScale").innerHTML = SCALE_ORDER.map(function (k) { return '<option value="' + k + '">' + SCALES[k].label + "</option>"; }).join("");
 
     deals = loadDeals();
-    var n = loadNames(); extraSetters = n.setters; extraClosers = n.closers;
     try { window.localStorage.setItem(STORE_KEY + "-probe", "1"); window.localStorage.removeItem(STORE_KEY + "-probe"); } catch (e) { storageOk = false; }
-    renderPickers();
     updateSaveDisabled();
     render();
 
