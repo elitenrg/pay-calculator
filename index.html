@@ -18,7 +18,7 @@
   select { -webkit-appearance: none; appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23224969' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 14px 9px; }
   input:focus, select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
   .seg { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
-  #gtSeg, #productSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #gtSeg, #productSeg, #cProductSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 359px) { #styleSeg button { font-size: 14px; padding: 0 2px; } }
   .seg button { width: 100%; min-width: 0; height: 48px; padding: 0 6px; font-size: 16px; line-height: 1.2; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line); background:#fff; color: var(--navy); cursor:pointer; }
   .seg button[aria-pressed="true"] { background: var(--navy); color:#fff; border-color: var(--navy); }
@@ -100,6 +100,8 @@
     <input id="cKw" type="number" inputmode="decimal" step="any" placeholder="e.g. 8.5">
     <label for="cPpw">Sold Price Per Watt ($/W)</label>
     <input id="cPpw" type="number" inputmode="decimal" step="any" placeholder="e.g. 3.50">
+    <label id="cProductSoldLabel">Product Sold</label>
+    <div class="seg" id="cProductSeg" role="group" aria-labelledby="cProductSoldLabel"></div>
     <label for="cBattery">Battery</label>
     <select id="cBattery"></select>
     <label for="cBattPrice" id="cBattPriceLabel" class="hidden">Battery Price ($)</label>
@@ -263,6 +265,7 @@
   var deals = [];
   var editingId = null;
   var product = "PPA";
+  var calcProduct = "PPA";
   var expandedDeals = {};
   var BATTERIES = ["None", "Tesla Powerwall 3", "Enphase IQ 10C"];
   // Older saved deals may store the previous Enphase label.
@@ -405,10 +408,10 @@
 
   function render() {
     var cfg = SCALES[scale];
-    syncSeg($("styleSeg")); syncSeg($("gtSeg")); syncSeg($("productSeg"));
+    syncSeg($("styleSeg")); syncSeg($("gtSeg")); syncSeg($("productSeg")); syncSeg($("cProductSeg"));
 
     // Deal calculator
-    var cSolar = repPayOf(num($("cKw").value), num($("cPpw").value), scale);
+    var cSolar = repPayOf(num($("cKw").value), num($("cPpw").value), scale, calcProduct);
     var cRep = cSolar + batteryPayOf($("cBattery").value, num($("cBattPrice").value), scale);
     var cM1 = m1Of(cSolar, scale);
     $("cTotal").textContent = money(cRep);
@@ -464,6 +467,7 @@
     buildSeg($("styleSeg"), SCALE_ORDER.map(function (k) { return { value: k, label: SCALES[k].label }; }), function () { return scale; }, function (v) { scale = v; });
     buildSeg($("gtSeg"), [{ value: "month", label: "Per Month" }, { value: "year", label: "Per Year" }], function () { return goalPeriod; }, function (v) { goalPeriod = v; saveGoal(); });
     buildSeg($("productSeg"), [{ value: "PPA", label: "PPA" }, { value: "PPL", label: "PPL" }], function () { return product; }, function (v) { product = productOf(v); });
+    buildSeg($("cProductSeg"), [{ value: "PPA", label: "PPA" }, { value: "PPL", label: "PPL" }], function () { return calcProduct; }, function (v) { calcProduct = productOf(v); });
     var g = loadGoal(); goalPeriod = g.period; $("gtGoal").value = g.goal > 0 ? String(g.goal) : "";
     var batteryHtml = '<option value="">Select Battery</option>' + BATTERIES.map(function (b) { return '<option value="' + b + '">' + b + "</option>"; }).join("");
     $("cBattery").innerHTML = batteryHtml;
